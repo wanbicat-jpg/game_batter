@@ -1,52 +1,701 @@
-<!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Battery Lab - Giải mã pin Lithium-ion</title>
-<style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:linear-gradient(135deg,#061426,#123653);font-family:Arial,sans-serif;color:#f4f8ff}
-.app{width:min(1180px,100%);min-height:min(660px,calc(100vh - 36px));aspect-ratio:16/9;background:#091a2d;border:1px solid #365574;border-radius:24px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #0008}
-header,footer{padding:16px 26px;border-bottom:1px solid #29435f;display:flex;justify-content:space-between;gap:12px;color:#a9c1d9}header b{color:#63dbea;letter-spacing:2px;font-size:20px}
-main{padding:clamp(22px,4vw,48px);flex:1;display:flex;flex-direction:column;justify-content:center}h1{font-size:clamp(32px,5vw,58px);line-height:1.05;margin:8px 0 16px}h2{font-size:clamp(23px,3vw,36px);margin:8px 0 20px}.k{color:#63dbea;font-weight:bold;letter-spacing:2px;font-size:14px}p{color:#bfd0e2;font-size:clamp(16px,1.8vw,21px);line-height:1.5}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0}.tile{background:#122d49;border:1px solid #355675;border-radius:15px;padding:16px;color:#c7d8e8;line-height:1.45}.tile b{display:block;color:#63dbea;font-size:18px;margin-bottom:6px}
-button{border:0;border-radius:12px;padding:14px 20px;font-size:17px;font-weight:bold;cursor:pointer;margin:6px 8px 6px 0}.primary{background:linear-gradient(90deg,#63dbea,#78aaff);color:#071426}.secondary{background:#203c5b;color:white;border:1px solid #456783}.answer{display:block;width:100%;text-align:left;background:#142e4a;color:white;border:1px solid #355675;margin:9px 0;line-height:1.35}.answer.correct{background:#15443d;border:2px solid #7ce0b0}.answer.wrong{background:#4a2933;border:2px solid #ff7777}
-.feedback{background:#173451;border-radius:12px;padding:15px;margin-top:12px;line-height:1.5;font-size:17px}.hidden{display:none!important}.top{display:flex;justify-content:space-between;color:#b9cee2;margin-bottom:10px;font-weight:bold}.bar{height:8px;background:#213b57;border-radius:20px;margin-bottom:25px;overflow:hidden}.fill{height:100%;background:#63dbea;width:0}.resource{display:block;color:#8deaff;margin:14px 0;font-size:18px;overflow-wrap:anywhere}footer{border-top:1px solid #29435f;border-bottom:0;font-size:12px}
-@media(max-width:650px){.app{aspect-ratio:auto;min-height:calc(100vh - 24px)}.grid{grid-template-columns:1fr}header,footer{padding:13px 17px}}
-</style></head><body><div class="app">
-<header><b>⚡ BATTERY LAB</b><span>THỬ THÁCH KIẾN THỨC</span></header>
-<main>
-<section id="home"><div class="k">CHỦ ĐỀ 03 • HÓA HỌC TRONG PIN LITHIUM-ION</div><h1>GIẢI MÃ<br><span style="color:#63dbea">PIN LITHIUM-ION</span></h1>
-<p>10 câu hỏi về cấu tạo, nguyên lý hoạt động, phản ứng hóa học, hiện tượng mất kiểm soát nhiệt và cách sử dụng pin an toàn.</p>
-<div class="grid"><div class="tile"><b>01 / CẤU TẠO</b>Điện cực, chất điện phân và màng ngăn.</div><div class="tile"><b>02 / HÓA HỌC</b>Ion lithium di chuyển và tạo dòng điện.</div><div class="tile"><b>03 / NHIỆT</b>Vì sao pin hư hỏng có thể tự nóng lên?</div><div class="tile"><b>04 / AN TOÀN</b>Nhận biết dấu hiệu bất thường và phòng tránh.</div></div>
-<button class="primary" onclick="start()">BẮT ĐẦU →</button><button class="secondary" onclick="show('info')">Xem kiến thức trước</button></section>
-<section id="info" class="hidden"><div class="k">BẢN ĐỒ KIẾN THỨC</div><h2>4 điều cần nhớ</h2><div class="grid">
-<div class="tile"><b>Cấu tạo</b>Cell pin thường có cực dương, cực âm, chất điện phân và màng ngăn.</div>
-<div class="tile"><b>Nguyên lý</b>Khi pin xả, ion Li⁺ di chuyển bên trong pin; electron đi qua mạch ngoài để cấp năng lượng.</div>
-<div class="tile"><b>Phản ứng & sinh nhiệt</b>Pin hư hỏng có thể xảy ra phản ứng phụ tỏa nhiệt và sinh khí.</div>
-<div class="tile"><b>Thermal runaway</b>Hiện tượng tự gia nhiệt mất kiểm soát, nhiệt tiếp tục thúc đẩy phản ứng tạo thêm nhiệt.</div></div>
-<p><b style="color:#ffd166">An toàn:</b> Không chọc thủng, đập, làm nóng hoặc tự thử nghiệm phá hủy pin. Nếu pin phồng, nóng bất thường hoặc có khói/mùi lạ, tránh xa và báo người lớn.</p>
-<button class="primary" onclick="start()">Vào câu hỏi →</button><button class="secondary" onclick="show('home')">Quay lại</button></section>
-<section id="quiz" class="hidden"><div class="top"><span id="count"></span><span id="topic"></span></div><div class="bar"><div class="fill" id="fill"></div></div><div class="k">CHỌN MỘT ĐÁP ÁN ĐÚNG</div><h2 id="question"></h2><div id="answers"></div><div id="feedback" class="feedback hidden"></div><button id="next" class="primary hidden" onclick="next()">Câu tiếp theo →</button></section>
-<section id="end" class="hidden"><div class="k">HOÀN THÀNH THỬ THÁCH</div><h1>PIN ĐÃ ĐƯỢC<br><span style="color:#7ce0b0">GIẢI MÃ!</span></h1><p>Cảm ơn bạn đã tham gia. Hãy hiểu nguyên lý pin để sử dụng công nghệ an toàn và có trách nhiệm.</p><div class="tile"><b>THÔNG ĐIỆP CUỐI</b>Pin Lithium-ion rất hữu ích khi được sử dụng và bảo quản đúng cách. Đừng chủ quan trước dấu hiệu pin bất thường.</div><button class="primary" onclick="start()">Chơi lại ↻</button><button class="secondary" onclick="show('resources')">Video tham khảo</button></section>
-<section id="resources" class="hidden"><div class="k">TƯ LIỆU THAM KHẢO</div><h2>Video và tài liệu</h2><p>Mở các nguồn dưới đây, xem trước và chọn đoạn ngắn phù hợp với bài trình chiếu.</p>
-<a class="resource" href="https://www.youtube.com/watch?v=CJUWb-cBUi8" target="_blank" rel="noopener">▶ EcoCycle: Nguyên lý và cách hoạt động của pin Lithium-ion</a><p class="small">Video có lời thuyết minh tiếng Việt, nên có thể nghe trực tiếp mà không cần bật phụ đề. Nội dung tập trung vào cấu tạo và nguyên lý hoạt động; phần thermal runaway và an toàn được trình bày trong game.</p>
-<button class="primary" onclick="show('home')">Về trang đầu</button></section>
-</main><footer><span>CAO QUỐC KHÁNH • MINIGAME THUYẾT TRÌNH</span><span>BATTERY LAB ⚡</span></footer></div>
-<script>
-const Q=[
-["CẤU TẠO","Bộ phận nào giúp ngăn điện cực dương và điện cực âm tiếp xúc trực tiếp?",["Màng ngăn (separator)","Vỏ ngoài","Cổng sạc","Mạch màn hình"],0,"Màng ngăn cho ion đi qua nhưng hạn chế hai điện cực chạm trực tiếp."],
-["CẤU TẠO","Bốn thành phần cơ bản thường có trong một cell pin Lithium-ion là gì?",["Hai điện cực, chất điện phân và màng ngăn","Màn hình, loa, camera và pin","Dây đồng, nam châm, nước và nhựa","Chỉ có lithium và vỏ kim loại"],0,"Một cell thường gồm cực dương, cực âm, chất điện phân và màng ngăn."],
-["NGUYÊN LÝ","Khi pin đang xả điện, ion Li⁺ di chuyển chủ yếu qua đâu?",["Qua chất điện phân bên trong pin","Qua dây sạc bên ngoài","Qua màn hình","Bay ra ngoài không khí"],0,"Ion Li⁺ di chuyển bên trong pin qua chất điện phân; electron đi qua mạch ngoài."],
-["NGUYÊN LÝ","Khi pin xả, electron đi theo con đường nào để cấp năng lượng cho thiết bị?",["Qua mạch điện bên ngoài","Xuyên qua màng ngăn","Qua chất điện phân","Thoát ra khỏi pin"],0,"Electron đi qua mạch ngoài, cung cấp năng lượng cho thiết bị."],
-["PHẢN ỨNG HÓA HỌC","Trong quá trình pin hoạt động, điều gì xảy ra với ion lithium?",["Di chuyển qua lại giữa hai điện cực","Biến mất hoàn toàn","Biến thành dòng khí","Chỉ nằm cố định ở vỏ pin"],0,"Quá trình sạc và xả gắn với sự di chuyển của ion lithium giữa hai điện cực."],
-["SINH NHIỆT","Vì sao một cell pin bị hư hỏng có thể nóng lên nguy hiểm?",["Phản ứng phụ bên trong có thể tỏa nhiệt","Pin tự tạo ra nước đá","Màn hình làm pin đổi màu","Điện thoại tự tăng âm lượng"],0,"Hư hỏng có thể kích hoạt phản ứng phụ tỏa nhiệt, khiến tình trạng bên trong pin xấu hơn."],
-["THERMAL RUNAWAY","Thermal runaway (mất kiểm soát nhiệt) là hiện tượng nào?",["Pin tự gia nhiệt mất kiểm soát, nhiệt tiếp tục thúc đẩy phản ứng","Pin tự nguội nhanh","Pin tiết kiệm điện","Pin ngắt Wi-Fi"],0,"Nhiệt sinh ra thúc đẩy phản ứng tiếp tục tạo thêm nhiệt, tạo vòng phản hồi nguy hiểm."],
-["THERMAL RUNAWAY","Dấu hiệu nào có thể cảnh báo pin đang gặp sự cố?",["Phồng, nóng bất thường, có mùi lạ hoặc khói","Pin còn nhiều phần trăm","Màn hình đang sáng","Thiết bị kết nối Wi-Fi"],0,"Pin phồng, nóng bất thường, có mùi lạ hoặc khói là dấu hiệu cần tránh xa và báo người lớn."],
-["AN TOÀN","Cách sạc pin nào an toàn hơn?",["Dùng bộ sạc phù hợp theo khuyến nghị nhà sản xuất","Dùng bất kỳ bộ sạc nào miễn vừa cổng","Đặt thiết bị dưới chăn khi sạc","Dùng dây sạc hỏng"],0,"Dùng bộ sạc tương thích theo hướng dẫn nhà sản xuất và sạc ở nơi thông thoáng."],
-["AN TOÀN","Nếu thiết bị có pin phồng hoặc bốc khói, lựa chọn nào đúng?",["Không tiếp tục sử dụng; tránh xa và báo người lớn/dịch vụ khẩn cấp","Chọc thủng pin để xả khí","Ép pin cho phẳng","Tự tháo pin để sửa"],0,"Không chọc thủng, ép, tháo hay tiếp tục dùng pin bất thường. Tránh xa và báo người lớn."]
-];
-let i=0,locked=false,roundQuestions=[];
-function show(id){["home","info","quiz","end","resources"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id))}
-function start(){i=0;roundQuestions=[...Q];for(let n=roundQuestions.length-1;n>0;n--){const j=Math.floor(Math.random()*(n+1));[roundQuestions[n],roundQuestions[j]]=[roundQuestions[j],roundQuestions[n]];}show("quiz");render()}
-function render(){locked=false;let q=roundQuestions[i];document.getElementById("count").textContent=`CÂU ${i+1} / ${roundQuestions.length}`;document.getElementById("topic").textContent=q[0];document.getElementById("fill").style.width=(i/roundQuestions.length*100)+"%";document.getElementById("question").textContent=q[1];let box=document.getElementById("answers");box.innerHTML="";q[2].forEach((a,n)=>{let b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+n)+". "+a;b.onclick=()=>choose(n,b);box.appendChild(b)});document.getElementById("feedback").classList.add("hidden");document.getElementById("next").classList.add("hidden")}
-function choose(n,btn){if(locked)return;locked=true;let q=roundQuestions[i];document.querySelectorAll(".answer").forEach((b,k)=>{b.disabled=true;if(k===q[3])b.classList.add("correct")});if(n!==q[3])btn.classList.add("wrong");let f=document.getElementById("feedback");f.textContent=(n===q[3]?"✓ CHÍNH XÁC! ":"✕ CHƯA ĐÚNG. ")+q[4];f.classList.remove("hidden");let next=document.getElementById("next");next.textContent=i===roundQuestions.length-1?"Kết thúc trò chơi →":"Câu tiếp theo →";next.classList.remove("hidden")}
-function next(){i++;if(i===roundQuestions.length){document.getElementById("fill").style.width="100%";show("end")}else render()}
-</script></body></html>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thử Thách Hóa Học: Pin Lithium-ion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+
+    body {
+      background-color: #0b1120;
+      color: #f8fafc;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Khung chuẩn tỷ lệ 16:9 Canva Presentation */
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      max-width: 177.78vh;
+      max-height: 56.25vw;
+      background: radial-gradient(circle at top right, #1e293b 0%, #0f172a 65%, #020617 100%);
+      border: 3px solid #334155;
+      border-radius: 20px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.5vh 3.5vw;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Hiệu ứng nền trang trí */
+    .bg-glow {
+      position: absolute;
+      width: 45vw;
+      height: 45vw;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.12) 0%, transparent 70%);
+      top: -15vw;
+      right: -10vw;
+      pointer-events: none;
+    }
+
+    /* Thanh thông tin trên cùng */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 2;
+      height: 10%;
+    }
+
+    .topic-badge {
+      background: rgba(16, 185, 129, 0.15);
+      border: 2px solid #10b981;
+      color: #34d399;
+      padding: 0.8vh 1.6vw;
+      border-radius: 50px;
+      font-size: clamp(16px, 1.5vw, 24px);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stats-group {
+      display: flex;
+      gap: 1.5vw;
+      align-items: center;
+    }
+
+    .stat-box {
+      background: #1e293b;
+      border: 2px solid #475569;
+      padding: 0.8vh 1.6vw;
+      border-radius: 14px;
+      font-size: clamp(18px, 1.6vw, 26px);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .candy-box {
+      border-color: #f59e0b;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    /* Khu vực nội dung chính */
+    .main-area {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 2;
+      width: 100%;
+    }
+
+    /* Màn hình bắt đầu */
+    .start-screen {
+      text-align: center;
+      max-width: 85%;
+    }
+
+    .start-screen h1 {
+      font-size: clamp(36px, 4.2vw, 68px);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 2vh;
+      background: linear-gradient(90deg, #34d399, #38bdf8, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .start-screen p {
+      font-size: clamp(20px, 2vw, 32px);
+      color: #cbd5e1;
+      margin-bottom: 4vh;
+      font-weight: 500;
+    }
+
+    .topics-preview {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5vw;
+      margin-bottom: 4.5vh;
+      width: 100%;
+    }
+
+    .preview-card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 2px solid #334155;
+      border-radius: 16px;
+      padding: 2vh 1.2vw;
+      text-align: center;
+    }
+
+    .preview-card i {
+      font-size: clamp(28px, 2.8vw, 44px);
+      margin-bottom: 1.2vh;
+    }
+
+    .preview-card h3 {
+      font-size: clamp(16px, 1.4vw, 22px);
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border: none;
+      padding: 2vh 4vw;
+      font-size: clamp(22px, 2.2vw, 34px);
+      font-weight: 900;
+      border-radius: 18px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+      transition: transform 0.15s, box-shadow 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 15px 35px rgba(16, 185, 129, 0.6);
+    }
+
+    /* Giao diện câu hỏi */
+    .quiz-screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-top: 1.5vh;
+    }
+
+    .question-box {
+      background: rgba(30, 41, 59, 0.9);
+      border: 2px solid #475569;
+      border-left: 10px solid #38bdf8;
+      border-radius: 20px;
+      padding: 2.8vh 2.5vw;
+      margin-bottom: 2.5vh;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .subtopic-label {
+      font-size: clamp(15px, 1.3vw, 20px);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #38bdf8;
+      margin-bottom: 1vh;
+      display: block;
+    }
+
+    .question-text {
+      font-size: clamp(24px, 2.5vw, 40px);
+      font-weight: 800;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+
+    /* Lưới 4 đáp án dàn trải to rõ */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 2vh 2vw;
+      flex-grow: 1;
+    }
+
+    .option-btn {
+      background: #1e293b;
+      border: 3px solid #475569;
+      border-radius: 18px;
+      padding: 1.8vh 2vw;
+      display: flex;
+      align-items: center;
+      gap: 1.5vw;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      color: #f8fafc;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #273549;
+      border-color: #38bdf8;
+      transform: translateY(-2px);
+    }
+
+    .option-letter {
+      min-width: clamp(44px, 3.6vw, 60px);
+      height: clamp(44px, 3.6vw, 60px);
+      background: #334155;
+      color: #38bdf8;
+      border-radius: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: clamp(22px, 2.1vw, 34px);
+      font-weight: 900;
+    }
+
+    .option-text {
+      font-size: clamp(20px, 1.9vw, 31px);
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    /* Trạng thái đúng/sai */
+    .option-btn.correct {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #10b981;
+    }
+    .option-btn.correct .option-letter {
+      background: #10b981;
+      color: #022c22;
+    }
+
+    .option-btn.wrong {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: #ef4444;
+    }
+    .option-btn.wrong .option-letter {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    /* Thanh giải thích & nút tiếp theo */
+    .feedback-bar {
+      display: none;
+      margin-top: 2vh;
+      background: #0f172a;
+      border: 2px solid #475569;
+      border-radius: 16px;
+      padding: 1.6vh 2vw;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2vw;
+    }
+
+    .feedback-text {
+      font-size: clamp(18px, 1.65vw, 26px);
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .btn-next {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      padding: 1.4vh 2.5vw;
+      font-size: clamp(18px, 1.7vw, 28px);
+      font-weight: 900;
+      border-radius: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-next:hover {
+      background: #7dd3fc;
+    }
+
+    /* Màn hình tổng kết */
+    .end-screen {
+      display: none;
+      text-align: center;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .end-screen h2 {
+      font-size: clamp(36px, 3.8vw, 62px);
+      font-weight: 900;
+      color: #fbbf24;
+      margin-bottom: 2vh;
+    }
+
+    .final-score-card {
+      background: rgba(30, 41, 59, 0.9);
+      border: 3px solid #f59e0b;
+      border-radius: 24px;
+      padding: 3.5vh 5vw;
+      margin-bottom: 4vh;
+    }
+
+    .final-candies {
+      font-size: clamp(44px, 4.8vw, 76px);
+      font-weight: 900;
+      color: #fbbf24;
+      margin-bottom: 1vh;
+    }
+
+    .final-msg {
+      font-size: clamp(20px, 2vw, 32px);
+      color: #e2e8f0;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stage">
+    <div class="bg-glow"></div>
+
+    <!-- Thanh trên cùng -->
+    <div class="top-bar">
+      <div class="topic-badge">
+        <i class="fa-solid fa-car-battery"></i>
+        <span>CHỦ ĐỀ 3: HÓA HỌC TRONG PIN LITHIUM-ION</span>
+      </div>
+
+      <div class="stats-group">
+        <div class="stat-box" id="question-counter">
+          <i class="fa-solid fa-list-ol" style="color:#38bdf8;"></i>
+          <span>Câu 1 / 10</span>
+        </div>
+        <div class="stat-box candy-box">
+          <i class="fa-solid fa-candy-cane"></i>
+          <span id="candy-count">0 Kẹo</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH 1: BẮT ĐẦU -->
+    <div class="main-area start-screen" id="start-screen">
+      <h1>ĐẤU TRƯỜNG HÓA HỌC:<br>PIN LITHIUM-ION</h1>
+      <p>Trả lời đúng mỗi câu hỏi để nhận ngay <b>1 Viên Kẹo Ngọt</b> từ nhóm thuyết trình!</p>
+
+      <div class="topics-preview">
+        <div class="preview-card">
+          <i class="fa-solid fa-bolt" style="color:#34d399;"></i>
+          <h3>1. Cấu tạo & Nguyên lý</h3>
+        </div>
+        <div class="preview-card">
+          <i class="fa-solid fa-flask-vial" style="color:#38bdf8;"></i>
+          <h3>2. Phản ứng sinh nhiệt</h3>
+        </div>
+        <div class="preview-card">
+          <i class="fa-solid fa-fire-flame-curved" style="color:#ef4444;"></i>
+          <h3>3. Thermal Runaway</h3>
+        </div>
+        <div class="preview-card">
+          <i class="fa-solid fa-shield-halved" style="color:#fbbf24;"></i>
+          <h3>4. Sạc & Bảo quản an toàn</h3>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="startGame()">
+        <i class="fa-solid fa-play"></i> BẮT ĐẦU CHƠI NGAY
+      </button>
+    </div>
+
+    <!-- MÀN HÌNH 2: CÂU HỎI -->
+    <div class="main-area quiz-screen" id="quiz-screen">
+      <div class="question-box" id="question-box">
+        <span class="subtopic-label" id="subtopic-label">PHẦN 1: CẤU TẠO VÀ NGUYÊN LÝ HOẠT ĐỘNG</span>
+        <div class="question-text" id="question-text">Nội dung câu hỏi hiển thị tại đây...</div>
+      </div>
+
+      <div class="options-grid" id="options-grid">
+        <!-- Các nút đáp án được sinh bằng JS -->
+      </div>
+
+      <div class="feedback-bar" id="feedback-bar">
+        <div class="feedback-text" id="feedback-text">Giải thích ngắn gọn...</div>
+        <button class="btn-next" id="btn-next" onclick="nextQuestion()">
+          Câu tiếp theo <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH 3: KẾT THÚC -->
+    <div class="main-area end-screen" id="end-screen">
+      <h2>HOÀN THÀNH THỬ THÁCH!</h2>
+      <div class="final-score-card">
+        <div class="final-candies" id="final-candies">🍬 10 / 10 KẸO</div>
+        <div class="final-msg" id="final-msg">Xuất sắc! Bạn là chuyên gia về Pin Lithium-ion!</div>
+      </div>
+      <button class="btn-primary" onclick="restartGame()">
+        <i class="fa-solid fa-rotate-right"></i> CHƠI LẠI TỪ ĐẦU
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        subtopic: "1. Cấu tạo & Nguyên lý hoạt động",
+        color: "#34d399",
+        q: "Trong pin Lithium-ion, vật liệu nào thường được dùng làm điện cực âm (Anode)?",
+        options: [
+          "Than chì (Graphite)",
+          "Đồng nguyên chất (Cu)",
+          "Oxit kim loại chuyển tiếp (LiCoO₂)",
+          "Nhôm nguyên chất (Al)"
+        ],
+        correct: 0,
+        explain: "Chính xác! Than chì (Graphite) có cấu trúc lớp giúp lưu giữ các ion Li⁺ khi sạc."
+      },
+      {
+        subtopic: "1. Cấu tạo & Nguyên lý hoạt động",
+        color: "#34d399",
+        q: "Khi pin Lithium-ion đang XẢ điện (cung cấp năng lượng cho điện thoại), ion Li⁺ di chuyển như thế nào?",
+        options: [
+          "Từ cực dương (Cathode) sang cực âm (Anode)",
+          "Từ cực âm (Anode) sang cực dương (Cathode)",
+          "Đứng yên tại màng ngăn cách điện",
+          "Di chuyển ra ngoài dây dẫn cùng electron"
+        ],
+        correct: 1,
+        explain: "Chuẩn xác! Khi xả pin, ion Li⁺ đi qua dung dịch điện phân từ Anode sang Cathode, còn electron đi qua mạch ngoài."
+      },
+      {
+        subtopic: "1. Cấu tạo & Nguyên lý hoạt động",
+        color: "#34d399",
+        q: "Vai trò quan trọng nhất của lớp màng ngăn (Separator) bên trong pin Lithium-ion là gì?",
+        options: [
+          "Tăng tốc độ di chuyển của electron trong pin",
+          "Tạo ra dòng điện trực tiếp cho thiết bị",
+          "Ngăn cực âm và cực dương chạm nhau nhưng vẫn cho ion Li⁺ đi qua",
+          "Làm mát pin khi nhiệt độ tăng cao"
+        ],
+        correct: 2,
+        explain: "Đúng rồi! Màng ngăn cách điện tránh đoản mạch trực tiếp giữa 2 cực nhưng có lỗ xốp cho ion Li⁺ đi qua."
+      },
+      {
+        subtopic: "2. Phản ứng hóa học & Sinh nhiệt khi hư hỏng",
+        color: "#38bdf8",
+        q: "Khi pin bị va đập mạnh hoặc đâm thủng làm rách màng ngăn, hiện tượng gì xảy ra đầu tiên?",
+        options: [
+          "Pin tự động ngắt hoàn toàn phản ứng hóa học",
+          "Đoản mạch nội bộ tạo dòng điện cực lớn và sinh nhiệt tức thì",
+          "Dung dịch điện phân đóng băng ngay lập tức",
+          "Ion Li⁺ ngừng di chuyển hoàn toàn"
+        ],
+        correct: 1,
+        explain: "Chính xác! Rách màng ngăn khiến 2 điện cực chạm nhau gây đoản mạch nội bộ, sinh nhiệt cực nhanh."
+      },
+      {
+        subtopic: "2. Phản ứng hóa học & Sinh nhiệt khi hư hỏng",
+        color: "#38bdf8",
+        q: "Khi pin bị sạc quá mức (Overcharge), kim loại Lithium có thể kết tủa tạo thành cấu trúc gì gây thủng màng ngăn?",
+        options: [
+          "Tinh thể nhánh cây (Dendrite)",
+          "Bọt khí Hidro tinh khiết",
+          "Lớp oxit nhôm bảo vệ",
+          "Hạt nano vàng dẫn điện"
+        ],
+        correct: 0,
+        explain: "Tuyệt vời! Các tinh thể hình nhánh cây (Lithium Dendrite) mọc nhọn và đâm thủng màng ngăn gây chập cháy."
+      },
+      {
+        subtopic: "3. Hiện tượng mất kiểm soát nhiệt (Thermal Runaway)",
+        color: "#ef4444",
+        q: "Bản chất của hiện tượng 'Mất kiểm soát nhiệt' (Thermal Runaway) ở pin Lithium-ion là gì?",
+        options: [
+          "Pin cạn kiệt năng lượng và không thể sạc lại",
+          "Chuỗi phản ứng hóa học tỏa nhiệt dây chuyền khiến nhiệt độ tăng vọt không thể dừng",
+          "Vỏ pin bị co lại do nhiệt độ môi trường quá lạnh",
+          "Pin tự động giảm điện áp để tiết kiệm năng lượng"
+        ],
+        correct: 1,
+        explain: "Chính xác! Nhiệt độ cao phá vỡ lớp SEI, phân hủy cực dương giải phóng khí Oxy và đốt cháy dung môi hữu cơ."
+      },
+      {
+        subtopic: "3. Hiện tượng mất kiểm soát nhiệt (Thermal Runaway)",
+        color: "#ef4444",
+        q: "Vì sao đám cháy từ pin Lithium-ion lại rất khó dập tắt hoàn toàn chỉ bằng nước thông thường?",
+        options: [
+          "Vì pin có lớp vỏ titan không thấm nước",
+          "Vì phản ứng phân hủy cực dương tự giải phóng khí Oxy (O₂) nuôi ngọn lửa",
+          "Vì nước làm tăng dung lượng pin lên gấp đôi",
+          "Vì pin không tỏa nhiệt khi cháy"
+        ],
+        correct: 1,
+        explain: "Quá chuẩn! Vật liệu Cathode phân hủy ở nhiệt độ cao tự sinh ra khí O₂ nên pin cháy âm ỉ ngay cả khi thiếu không khí."
+      },
+      {
+        subtopic: "4. Sử dụng, sạc và bảo quản pin an toàn",
+        color: "#fbbf24",
+        q: "Thói quen nào sau đây giúp kéo dài tuổi thọ và đảm bảo an toàn nhất cho pin Lithium-ion?",
+        options: [
+          "Luôn dùng cạn kiệt về 0% rồi mới sạc đầy 100%",
+          "Vừa cắm sạc công suất lớn vừa chơi game nặng",
+          "Duy trì mức pin khoảng 20% – 80% và dùng bộ sạc chính hãng",
+          "Để điện thoại trên cốp xe máy dưới trời nắng gắt"
+        ],
+        correct: 2,
+        explain: "Chính xác! Giữ pin ở mức 20%–80% và tránh nhiệt độ cao giúp hạn chế lão hóa và nguy cơ phồng pin."
+      },
+      {
+        subtopic: "4. Sử dụng, sạc và bảo quản pin an toàn",
+        color: "#fbbf24",
+        q: "Khi phát hiện pin điện thoại hoặc pin dự phòng bị phồng rộp bất thường, bạn nên làm gì?",
+        options: [
+          "Dùng vật nhọn chọc thủng để xì bớt khí ra ngoài",
+          "Tiếp tục sạc đầy để pin tự phục hồi hình dạng",
+          "Ngừng sử dụng ngay, để nơi thoáng mát và mang đến điểm thu hồi pin",
+          "Bóp mạnh cho pin xẹp xuống rồi dùng tiếp"
+        ],
+        correct: 2,
+        explain: "An toàn là trên hết! Tuyệt đối không chọc thủng hay ép pin phồng vì khí bên trong rất dễ cháy nổ."
+      },
+      {
+        subtopic: "4. Sử dụng, sạc và bảo quản pin an toàn",
+        color: "#fbbf24",
+        q: "Nhiệt độ bảo quản lý tưởng nhất cho các thiết bị sử dụng pin Lithium-ion là bao nhiêu?",
+        options: [
+          "Dưới -10°C (trong ngăn đá tủ lạnh)",
+          "Khoảng 15°C đến 25°C (nhiệt độ phòng thoáng mát)",
+          "Từ 45°C đến 60°C",
+          "Trên 70°C để kích hoạt ion nhanh hơn"
+        ],
+        correct: 1,
+        explain: "Hoàn hảo! Nhiệt độ phòng 15°C–25°C giúp phản ứng điện hóa ổn định và an toàn nhất."
+      }
+    ];
+
+    let currentIdx = 0;
+    let candies = 0;
+    let answered = false;
+
+    const letters = ["A", "B", "C", "D"];
+
+    function startGame() {
+      document.getElementById("start-screen").style.display = "none";
+      document.getElementById("quiz-screen").style.display = "flex";
+      currentIdx = 0;
+      candies = 0;
+      updateStats();
+      renderQuestion();
+    }
+
+    function updateStats() {
+      document.getElementById("question-counter").innerHTML =
+        `<i class="fa-solid fa-list-ol" style="color:#38bdf8;"></i><span>Câu ${currentIdx + 1} / ${questions.length}</span>`;
+      document.getElementById("candy-count").textContent = `${candies} Kẹo`;
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const item = questions[currentIdx];
+      const qBox = document.getElementById("question-box");
+      const subLabel = document.getElementById("subtopic-label");
+
+      qBox.style.borderLeftColor = item.color;
+      subLabel.style.color = item.color;
+      subLabel.textContent = item.subtopic;
+      document.getElementById("question-text").textContent = item.q;
+
+      const grid = document.getElementById("options-grid");
+      grid.innerHTML = "";
+
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `
+          <div class="option-letter">${letters[idx]}</div>
+          <div class="option-text">${opt}</div>
+        `;
+        btn.onclick = () => selectAnswer(idx, btn);
+        grid.appendChild(btn);
+      });
+
+      document.getElementById("feedback-bar").style.display = "none";
+      updateStats();
+    }
+
+    function selectAnswer(selectedIdx, btnElement) {
+      if (answered) return;
+      answered = true;
+
+      const item = questions[currentIdx];
+      const allBtns = document.querySelectorAll(".option-btn");
+      allBtns.forEach(b => b.disabled = true);
+
+      const feedbackBar = document.getElementById("feedback-bar");
+      const feedbackText = document.getElementById("feedback-text");
+
+      if (selectedIdx === item.correct) {
+        btnElement.classList.add("correct");
+        candies++;
+        updateStats();
+        feedbackBar.style.borderColor = "#10b981";
+        feedbackText.innerHTML = `<span style="color:#34d399;"><i class="fa-solid fa-circle-check"></i> +1 KẸO!</span> ${item.explain}`;
+      } else {
+        btnElement.classList.add("wrong");
+        allBtns[item.correct].classList.add("correct");
+        feedbackBar.style.borderColor = "#ef4444";
+        feedbackText.innerHTML = `<span style="color:#f87171;"><i class="fa-solid fa-circle-xmark"></i> Chưa chính xác!</span> ${item.explain}`;
+      }
+
+      const nextBtn = document.getElementById("btn-next");
+      if (currentIdx === questions.length - 1) {
+        nextBtn.innerHTML = `Xem tổng kết <i class="fa-solid fa-trophy"></i>`;
+      } else {
+        nextBtn.innerHTML = `Câu tiếp theo <i class="fa-solid fa-arrow-right"></i>`;
+      }
+
+      feedbackBar.style.display = "flex";
+    }
+
+    function nextQuestion() {
+      if (currentIdx < questions.length - 1) {
+        currentIdx++;
+        renderQuestion();
+      } else {
+        showEndScreen();
+      }
+    }
+
+    function showEndScreen() {
+      document.getElementById("quiz-screen").style.display = "none";
+      document.getElementById("end-screen").style.display = "flex";
+      document.getElementById("final-candies").textContent = `🍬 ${candies} / ${questions.length} VIÊN KẸO`;
+
+      let msg = "";
+      if (candies >= 9) {
+        msg = "Tuyệt đỉnh! Bạn nắm vững toàn bộ kiến thức Hóa học Pin Lithium-ion!";
+      } else if (candies >= 6) {
+        msg = "Rất tốt! Bạn đã hiểu rõ nguyên lý và cách sử dụng pin an toàn!";
+      } else {
+        msg = "Cố gắng lên! Hãy xem lại video của nhóm để nhận thêm kẹo nhé!";
+      }
+      document.getElementById("final-msg").textContent = msg;
+    }
+
+    function restartGame() {
+      document.getElementById("end-screen").style.display = "none";
+      document.getElementById("start-screen").style.display = "block";
+    }
+  </script>
+</body>
+</html>
